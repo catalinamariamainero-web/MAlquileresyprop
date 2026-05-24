@@ -1,0 +1,309 @@
+import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Bed, Bath, Maximize, MapPin, Phone, ArrowRight, Menu, X, Mail } from "lucide-react";
+import { SiWhatsapp, SiInstagram } from "react-icons/si";
+
+const WPP_LINK = "https://wa.me/543525301409";
+const IG_LINK = "https://www.instagram.com/malquileresprop";
+
+const Navbar = () => {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollTo = (id: string) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      window.scrollTo({ top: el.offsetTop - 80, behavior: "smooth" });
+    }
+  };
+
+  const navLinks = [
+    { name: "Alquiler Temporal", id: "temporal" },
+    { name: "Alquiler Anual", id: "anual" },
+    { name: "Comprar", id: "comprar" },
+    { name: "Publicar Propiedad", id: "publicar" },
+  ];
+
+  return (
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-white/95 backdrop-blur-md shadow-sm py-4" : "bg-white py-6"}`}>
+      <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
+        <div className="text-2xl font-serif font-bold tracking-tight cursor-pointer" onClick={() => window.scrollTo({top:0, behavior:"smooth"})}>
+          M-Alquileres <span className="font-light text-muted-foreground text-lg ml-1">y Propiedades</span>
+        </div>
+        
+        <div className="hidden md:flex items-center space-x-8 text-sm font-medium text-muted-foreground">
+          {navLinks.map((link) => (
+            <button key={link.id} onClick={() => scrollTo(link.id)} className="hover:text-primary transition-colors">
+              {link.name}
+            </button>
+          ))}
+          <a href={WPP_LINK} target="_blank" rel="noopener noreferrer" className="bg-primary text-white px-5 py-2.5 rounded-full hover:bg-primary/90 transition-colors flex items-center gap-2 font-medium">
+            <SiWhatsapp className="w-4 h-4" />
+            Contactar
+          </a>
+        </div>
+
+        <button className="md:hidden text-primary" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          {mobileMenuOpen ? <X /> : <Menu />}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="absolute top-full left-0 right-0 bg-white shadow-lg py-4 px-6 flex flex-col space-y-4 md:hidden border-t"
+          >
+            {navLinks.map((link) => (
+              <button key={link.id} onClick={() => scrollTo(link.id)} className="text-left py-2 font-medium text-muted-foreground hover:text-primary">
+                {link.name}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+};
+
+const Hero = () => {
+  return (
+    <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 px-6 overflow-hidden">
+      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12">
+        <div className="flex-1 text-center lg:text-left z-10">
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-5xl md:text-7xl font-serif font-bold text-primary leading-[1.1] mb-6"
+          >
+            Encontramos el lugar ideal para vos.
+          </motion.h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto lg:mx-0 mb-10 leading-relaxed"
+          >
+            Expertos en bienes raíces en Argentina. Te acompañamos en cada paso con un servicio premium, transparente y personalizado para asegurar tu mejor inversión.
+          </motion.p>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start"
+          >
+            <a href={WPP_LINK} target="_blank" rel="noopener noreferrer" className="bg-primary text-white px-8 py-4 rounded-full text-lg font-medium hover:bg-primary/90 transition-all shadow-md hover:shadow-lg flex items-center gap-3 w-full sm:w-auto justify-center">
+              <SiWhatsapp className="w-5 h-5" />
+              Contactar por WhatsApp
+            </a>
+            <button onClick={() => {
+              const el = document.getElementById("temporal");
+              if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: "smooth" });
+            }} className="px-8 py-4 rounded-full text-lg font-medium border border-border hover:bg-secondary transition-all w-full sm:w-auto justify-center">
+              Ver Propiedades
+            </button>
+          </motion.div>
+        </div>
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="flex-1 w-full"
+        >
+          <div className="relative aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
+            <img src="/images/hero.png" alt="Interior lujoso" className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-black/10"></div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+const PropertyCard = ({ 
+  image, name, location, price, beds, baths, sqft, priceSuffix 
+}: { 
+  image: string, name: string, location: string, price: string, beds: number, baths: number, sqft?: number, priceSuffix?: string 
+}) => {
+  return (
+    <motion.div 
+      whileHover={{ y: -8 }}
+      className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border/50 group"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <img src={image} alt={name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+      </div>
+      <div className="p-6">
+        <div className="text-primary font-serif text-2xl font-semibold mb-2">{price}<span className="text-sm font-sans text-muted-foreground font-normal ml-1">{priceSuffix}</span></div>
+        <h3 className="font-semibold text-lg mb-1">{name}</h3>
+        <div className="flex items-center text-muted-foreground mb-6">
+          <MapPin className="w-4 h-4 mr-1.5" />
+          <span className="text-sm">{location}</span>
+        </div>
+        
+        <div className="flex items-center gap-4 text-sm font-medium pt-4 border-t border-border">
+          <div className="flex items-center gap-1.5">
+            <Bed className="w-4 h-4 text-muted-foreground" />
+            <span>{beds}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Bath className="w-4 h-4 text-muted-foreground" />
+            <span>{baths}</span>
+          </div>
+          {sqft && (
+            <div className="flex items-center gap-1.5">
+              <Maximize className="w-4 h-4 text-muted-foreground" />
+              <span>{sqft} m²</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+const SectionHeading = ({ title, subtitle }: { title: string, subtitle: string }) => (
+  <div className="mb-12 text-center md:text-left">
+    <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-4">{title}</h2>
+    <p className="text-muted-foreground text-lg max-w-2xl">{subtitle}</p>
+  </div>
+);
+
+const Home = () => {
+  const temporalProps = [
+    { image: "/images/temporal-1.png", name: "Departamento Moderno Soho", location: "Palermo Soho, CABA", price: "$85", priceSuffix: "USD / noche", beds: 1, baths: 1 },
+    { image: "/images/temporal-2.png", name: "Balcón con Vista Río", location: "Puerto Madero, CABA", price: "$120", priceSuffix: "USD / noche", beds: 2, baths: 2 },
+    { image: "/images/temporal-3.png", name: "Estudio Minimalista", location: "Recoleta, CABA", price: "$65", priceSuffix: "USD / noche", beds: 1, baths: 1 },
+  ];
+
+  const anualProps = [
+    { image: "/images/anual-1.png", name: "Casa Familiar Jardín", location: "San Isidro, GBA", price: "$1,200", priceSuffix: "USD / mes", beds: 4, baths: 3, sqft: 250 },
+    { image: "/images/anual-2.png", name: "Casa Moderna Barrio Cerrado", location: "Nordelta, GBA", price: "$2,500", priceSuffix: "USD / mes", beds: 5, baths: 4, sqft: 400 },
+    { image: "/images/anual-3.png", name: "Piso Exclusivo Recoleta", location: "Recoleta, CABA", price: "$1,800", priceSuffix: "USD / mes", beds: 3, baths: 2, sqft: 180 },
+  ];
+
+  const ventaProps = [
+    { image: "/images/venta-1.png", name: "Villa de Lujo con Piscina", location: "Pilar, GBA", price: "$450,000", priceSuffix: "USD", beds: 4, baths: 4, sqft: 350 },
+    { image: "/images/venta-2.png", name: "Penthouse Dúplex", location: "Belgrano R, CABA", price: "$850,000", priceSuffix: "USD", beds: 3, baths: 3, sqft: 280 },
+    { image: "/images/venta-3.png", name: "Casa Estilo Racionalista", location: "Vicente López, CABA", price: "$320,000", priceSuffix: "USD", beds: 3, baths: 2, sqft: 200 },
+  ];
+
+  return (
+    <div className="bg-white min-h-screen">
+      <Navbar />
+      <Hero />
+
+      <div className="bg-[#f8f7f5] py-24 px-6" id="temporal">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading title="Alquiler Temporal" subtitle="Descubrí propiedades listas para habitar. Flexibilidad y confort para tus estadías cortas." />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {temporalProps.map((p, i) => (
+              <PropertyCard key={i} {...p} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white py-24 px-6" id="anual">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading title="Alquiler Anual" subtitle="Tu próximo hogar a largo plazo. Encontramos el espacio perfecto para tu estilo de vida." />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {anualProps.map((p, i) => (
+              <PropertyCard key={i} {...p} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-[#f8f7f5] py-24 px-6" id="comprar">
+        <div className="max-w-7xl mx-auto">
+          <SectionHeading title="Quiero Comprar mi Casa" subtitle="Inversiones seguras y propiedades exclusivas. Te asesoramos para que tomes la mejor decisión." />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {ventaProps.map((p, i) => (
+              <PropertyCard key={i} {...p} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-primary text-white py-24 px-6 relative overflow-hidden" id="publicar">
+        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] mix-blend-overlay"></div>
+        <div className="max-w-4xl mx-auto text-center relative z-10">
+          <h2 className="text-4xl md:text-5xl font-serif font-bold mb-6">Quiero Poner mi Propiedad en Alquiler/Venta</h2>
+          <p className="text-lg text-primary-foreground/80 mb-10 max-w-2xl mx-auto leading-relaxed">
+            Confiá en M-Alquileres y Propiedades para gestionar tu inmueble. Nos encargamos de la tasación, promoción y selección de inquilinos o compradores ideales.
+          </p>
+          <div className="bg-white/5 backdrop-blur-sm border border-white/10 p-8 rounded-3xl text-left shadow-2xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+              <div>
+                <h3 className="text-2xl font-serif font-semibold mb-4">Escribinos y un asesor se comunicará con vos hoy mismo.</h3>
+                <ul className="space-y-4 mb-8">
+                  <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 bg-white rounded-full"></span> Tasación profesional y realista</li>
+                  <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 bg-white rounded-full"></span> Marketing en plataformas premium</li>
+                  <li className="flex items-center gap-3"><span className="w-1.5 h-1.5 bg-white rounded-full"></span> Análisis de perfil de clientes</li>
+                </ul>
+                <a href={WPP_LINK} target="_blank" rel="noopener noreferrer" className="bg-white text-primary px-8 py-4 rounded-full text-lg font-medium hover:bg-gray-100 transition-colors inline-flex items-center gap-3">
+                  <SiWhatsapp className="w-5 h-5" />
+                  Contactar Asesor
+                </a>
+              </div>
+              <div className="space-y-4">
+                <input type="text" placeholder="Nombre completo" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white transition-colors" />
+                <input type="email" placeholder="Email" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white transition-colors" />
+                <input type="tel" placeholder="Teléfono" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white transition-colors" />
+                <button className="w-full bg-white text-primary font-medium px-4 py-3 rounded-xl hover:bg-gray-100 transition-colors mt-2">
+                  Enviar Consulta
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer className="bg-white py-16 px-6 border-t border-border">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="text-center md:text-left">
+            <div className="text-2xl font-serif font-bold tracking-tight mb-2">M-Alquileres <span className="font-light text-muted-foreground text-lg">y Propiedades</span></div>
+            <p className="text-muted-foreground text-sm max-w-xs">Encontramos el lugar ideal para vos. Experiencia premium en bienes raíces.</p>
+          </div>
+          <div className="flex gap-6">
+            <a href={WPP_LINK} target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors">
+              <SiWhatsapp className="w-5 h-5" />
+            </a>
+            <a href={IG_LINK} target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors">
+              <SiInstagram className="w-5 h-5" />
+            </a>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto mt-12 pt-8 border-t border-border text-center text-sm text-muted-foreground">
+          © {new Date().getFullYear()} M-Alquileres y Propiedades. Todos los derechos reservados.
+        </div>
+      </footer>
+
+      {/* Floating WhatsApp Button */}
+      <a 
+        href={WPP_LINK} 
+        target="_blank" 
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 w-14 h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition-transform z-50"
+        aria-label="Contactar por WhatsApp"
+      >
+        <SiWhatsapp className="w-7 h-7" />
+      </a>
+    </div>
+  );
+};
+
+export default Home;

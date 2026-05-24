@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "8mrgUQwRbLNxeLrYU7HTx"
+uri = "file://artifacts/malquileres/public/images/hero.png"
+type = "image"
+title = "Luxury living room interior"
+
+[[generated]]
+id = "2lFj9bReqTj8PFuV59zDN"
+uri = "file://artifacts/malquileres/public/images/temporal-1.png"
+type = "image"
+title = "Modern apartment bedroom"
+
+[[generated]]
+id = "ZBL2MGE6MNd-NklqaVAUO"
+uri = "file://artifacts/malquileres/public/images/temporal-2.png"
+type = "image"
+title = "Luxury balcony view"
+
+[[generated]]
+id = "0lOKm0UlJOEuJZJyW8782"
+uri = "file://artifacts/malquileres/public/images/temporal-3.png"
+type = "image"
+title = "Minimalist kitchen space"
+
+[[generated]]
+id = "6SYaD8BhRauG8poUysTv4"
+uri = "file://artifacts/malquileres/public/images/anual-1.png"
+type = "image"
+title = "Spacious family living room"
+
+[[generated]]
+id = "pTHvHKEOxU_LcgahnyXnn"
+uri = "file://artifacts/malquileres/public/images/anual-2.png"
+type = "image"
+title = "Modern house exterior"
+
+[[generated]]
+id = "dSPdKsCPa8YzY0FfGlh3q"
+uri = "file://artifacts/malquileres/public/images/anual-3.png"
+type = "image"
+title = "Elegant dining room"
+
+[[generated]]
+id = "coSyl7qmkdB5zwT9ABDPR"
+uri = "file://artifacts/malquileres/public/images/venta-1.png"
+type = "image"
+title = "Luxury villa exterior"
+
+[[generated]]
+id = "77zWSSsdNdNChmKfdoUO3"
+uri = "file://artifacts/malquileres/public/images/venta-2.png"
+type = "image"
+title = "High-end penthouse living"
+
+[[generated]]
+id = "FkuQaAnXlvnRGax-UfT9J"
+uri = "file://artifacts/malquileres/public/images/venta-3.png"
+type = "image"
+title = "Master bedroom suite"
