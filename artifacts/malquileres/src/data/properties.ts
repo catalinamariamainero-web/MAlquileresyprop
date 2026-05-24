@@ -38,4 +38,26 @@ export const temporalProps: Property[] = [
 
 export const anualProps: Property[] = [];
 
-export const ventaProps: Property[] = [];
+export const ventaProps: Property[] = [
+  {
+    images: [
+      "/images/centro-fachada.jpg",
+      "/images/centro-exterior2.jpg",
+      "/images/centro-dormitorio1.jpg",
+      "/images/centro-dormitorio2.jpg",
+      "/images/centro-armarios.jpg",
+      "/images/centro-bano.jpg",
+      "/images/centro-cocina.jpg",
+      "/images/centro-patio.jpg",
+      "/images/centro-humedad.jpg",
+      "/images/centro-cochera.jpg",
+    ],
+    name: "Departamento en el centro",
+    location: "Jesús María, Córdoba, Argentina",
+    price: "U$D 60.000",
+    priceSuffix: "venta",
+    beds: 2,
+    baths: 1,
+    amenities: ["Cochera cerrada", "Patio", "Armarios", "Buena ubicación"],
+  },
+];
