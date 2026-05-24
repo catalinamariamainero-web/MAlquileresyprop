@@ -251,22 +251,40 @@ const Home = () => {
       <div className="bg-white py-24 px-6" id="anual">
         <div className="max-w-7xl mx-auto">
           <SectionHeading title="Alquiler Anual" subtitle="Tu próximo hogar a largo plazo. Encontramos el espacio perfecto para tu estilo de vida." />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {anualProps.map((p, i) => (
-              <PropertyCard key={i} {...p} />
-            ))}
-          </div>
+          {anualProps.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {anualProps.map((p, i) => (
+                <PropertyCard key={i} {...p} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+              <p className="text-muted-foreground text-lg font-serif italic">Nuevas propiedades disponibles proximamente.</p>
+              <a href="https://wa.me/543525301409" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 text-sm text-primary font-medium hover:underline">
+                <SiWhatsapp className="w-4 h-4" /> Consultar disponibilidad
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
       <div className="bg-[#f8f7f5] py-24 px-6" id="comprar">
         <div className="max-w-7xl mx-auto">
           <SectionHeading title="Quiero Comprar mi Casa" subtitle="Inversiones seguras y propiedades exclusivas. Te asesoramos para que tomes la mejor decisión." />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {ventaProps.map((p, i) => (
-              <PropertyCard key={i} {...p} />
-            ))}
-          </div>
+          {ventaProps.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {ventaProps.map((p, i) => (
+                <PropertyCard key={i} {...p} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16 border border-dashed border-border rounded-2xl">
+              <p className="text-muted-foreground text-lg font-serif italic">Nuevas propiedades disponibles proximamente.</p>
+              <a href="https://wa.me/543525301409" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-4 text-sm text-primary font-medium hover:underline">
+                <SiWhatsapp className="w-4 h-4" /> Consultar disponibilidad
+              </a>
+            </div>
+          )}
         </div>
       </div>
 
