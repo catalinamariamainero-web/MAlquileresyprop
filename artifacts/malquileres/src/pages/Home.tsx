@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bed, Bath, Maximize, MapPin, Users, ChevronLeft, ChevronRight, Menu, X, CalendarDays } from "lucide-react";
+import { Bed, Bath, Maximize, MapPin, Users, ChevronLeft, ChevronRight, Menu, X, CalendarDays, Images } from "lucide-react";
 import { SiWhatsapp, SiInstagram } from "react-icons/si";
 import { temporalProps, anualProps, ventaProps, type Property } from "@/data/properties";
 import { useGetBookedDates } from "@workspace/api-client-react";
@@ -134,6 +135,83 @@ const Hero = () => {
   );
 };
 
+const Lightbox = ({ images, startIndex, onClose }: { images: string[]; startIndex: number; onClose: () => void }) => {
+  const [idx, setIdx] = useState(startIndex);
+  const total = images.length;
+
+  const goPrev = useCallback(() => setIdx((i) => (i - 1 + total) % total), [total]);
+  const goNext = useCallback(() => setIdx((i) => (i + 1) % total), [total]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [onClose, goPrev, goNext]);
+
+  return createPortal(
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[9999] bg-black/95 flex flex-col"
+      onClick={onClose}
+    >
+      <div className="flex items-center justify-between px-6 py-4 shrink-0">
+        <span className="text-white/70 text-sm font-medium">{idx + 1} / {total}</span>
+        <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors">
+          <X className="w-5 h-5 text-white" />
+        </button>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center relative px-16 min-h-0" onClick={(e) => e.stopPropagation()}>
+        <button onClick={goPrev} className="absolute left-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/25 transition-colors z-10">
+          <ChevronLeft className="w-6 h-6 text-white" />
+        </button>
+
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={idx}
+            src={images[idx]}
+            alt={`Foto ${idx + 1}`}
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.18 }}
+            className="max-h-full max-w-full object-contain rounded-lg select-none"
+            style={{ maxHeight: "calc(100vh - 200px)" }}
+          />
+        </AnimatePresence>
+
+        <button onClick={goNext} className="absolute right-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/25 transition-colors z-10">
+          <ChevronRight className="w-6 h-6 text-white" />
+        </button>
+      </div>
+
+      <div className="shrink-0 px-6 py-4 flex items-center justify-center gap-2 overflow-x-auto" onClick={(e) => e.stopPropagation()}>
+        {images.map((src, i) => (
+          <button
+            key={i}
+            onClick={() => setIdx(i)}
+            className={`w-14 h-14 rounded-lg overflow-hidden shrink-0 border-2 transition-all ${i === idx ? "border-white scale-110" : "border-transparent opacity-50 hover:opacity-80"}`}
+          >
+            <img src={src} alt={`Miniatura ${i + 1}`} className="w-full h-full object-cover" />
+          </button>
+        ))}
+      </div>
+    </motion.div>,
+    document.body
+  );
+};
+
 const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DAYS_ES = ["Lu","Ma","Mi","Ju","Vi","Sa","Do"];
 
@@ -220,6 +298,7 @@ const AvailabilityCalendar = ({ propertyId }: { propertyId: string }) => {
 const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceSuffix, guests, amenities, description, propertyId }: Property) => {
   const [current, setCurrent] = useState(0);
   const [showCalendar, setShowCalendar] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const total = images.length;
 
   const prev = (e: React.MouseEvent) => {
@@ -232,32 +311,52 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
   };
 
   return (
-    <motion.div
-      whileHover={{ y: -6 }}
-      className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border/50 group"
-    >
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <img
-          src={images[current]}
-          alt={`${name} — foto ${current + 1}`}
-          className="w-full h-full object-cover transition-all duration-500"
-        />
-        {total > 1 && (
-          <>
-            <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow transition-opacity opacity-0 group-hover:opacity-100">
-              <ChevronLeft className="w-4 h-4 text-primary" />
-            </button>
-            <button onClick={next} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow transition-opacity opacity-0 group-hover:opacity-100">
-              <ChevronRight className="w-4 h-4 text-primary" />
-            </button>
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-              {images.map((_, i) => (
-                <button key={i} onClick={(e) => { e.stopPropagation(); setCurrent(i); }} className={`w-1.5 h-1.5 rounded-full transition-all ${i === current ? "bg-white w-3" : "bg-white/60"}`} />
-              ))}
-            </div>
-          </>
+    <>
+      <AnimatePresence>
+        {lightboxOpen && (
+          <Lightbox images={images} startIndex={current} onClose={() => setLightboxOpen(false)} />
         )}
-      </div>
+      </AnimatePresence>
+
+      <motion.div
+        whileHover={{ y: -6 }}
+        className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border/50 group"
+      >
+        <div
+          className="relative aspect-[4/3] overflow-hidden cursor-zoom-in"
+          onClick={() => setLightboxOpen(true)}
+        >
+          <img
+            src={images[current]}
+            alt={`${name} — foto ${current + 1}`}
+            className="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+          />
+          {total > 1 && (
+            <>
+              <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow transition-opacity opacity-0 group-hover:opacity-100 z-10">
+                <ChevronLeft className="w-4 h-4 text-primary" />
+              </button>
+              <button onClick={next} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow transition-opacity opacity-0 group-hover:opacity-100 z-10">
+                <ChevronRight className="w-4 h-4 text-primary" />
+              </button>
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-10">
+                {images.map((_, i) => (
+                  <button key={i} onClick={(e) => { e.stopPropagation(); setCurrent(i); }} className={`w-1.5 h-1.5 rounded-full transition-all ${i === current ? "bg-white w-3" : "bg-white/60"}`} />
+                ))}
+              </div>
+            </>
+          )}
+          {total > 1 && (
+            <button
+              onClick={(e) => { e.stopPropagation(); setLightboxOpen(true); }}
+              className="absolute bottom-2 right-2 flex items-center gap-1.5 bg-black/50 hover:bg-black/70 text-white text-xs font-medium px-2.5 py-1.5 rounded-full transition-colors opacity-0 group-hover:opacity-100 z-10"
+              data-testid={`button-galeria-${name}`}
+            >
+              <Images className="w-3.5 h-3.5" />
+              Ver todas las fotos
+            </button>
+          )}
+        </div>
 
       <div className="p-6">
         <div className="text-primary font-serif text-2xl font-semibold mb-1">
@@ -343,6 +442,7 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
         </a>
       </div>
     </motion.div>
+    </>
   );
 };
 
