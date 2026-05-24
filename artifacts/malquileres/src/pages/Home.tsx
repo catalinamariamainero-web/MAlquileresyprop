@@ -219,6 +219,17 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
             </div>
           )}
         </div>
+
+        <a
+          href={`https://wa.me/543525301409?text=${encodeURIComponent(`Hola! Me interesa la propiedad "${name}" en ${location}. Quisiera recibir más información.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid={`button-consultar-${name}`}
+          className="mt-5 w-full flex items-center justify-center gap-2 bg-primary text-white text-sm font-medium py-3 rounded-xl hover:bg-primary/90 transition-colors"
+        >
+          <SiWhatsapp className="w-4 h-4" />
+          Consultar por esta propiedad
+        </a>
       </div>
     </motion.div>
   );
