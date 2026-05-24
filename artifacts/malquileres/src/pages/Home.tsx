@@ -446,6 +446,74 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
   );
 };
 
+const TIPOS = ["Casa", "Departamento", "PH", "Local comercial", "Terreno", "Otro"];
+
+const PublicarForm = () => {
+  const [form, setForm] = useState({ nombre: "", telefono: "", tipo: "", ubicacion: "", descripcion: "" });
+  const [sent, setSent] = useState(false);
+
+  const set = (field: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const msg = [
+      `Hola! Quiero publicar mi propiedad con M-Alquileres.`,
+      `👤 Nombre: ${form.nombre}`,
+      `📞 Teléfono: ${form.telefono}`,
+      `🏠 Tipo: ${form.tipo || "No especificado"}`,
+      `📍 Ubicación: ${form.ubicacion}`,
+      form.descripcion ? `📝 Detalles: ${form.descripcion}` : "",
+    ].filter(Boolean).join("\n");
+    window.open(`https://wa.me/543525301409?text=${encodeURIComponent(msg)}`, "_blank");
+    setSent(true);
+  };
+
+  const inputCls = "w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white/60 focus:bg-white/15 transition-colors text-sm";
+
+  if (sent) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="flex flex-col items-center justify-center text-center py-8 gap-4"
+      >
+        <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
+          <SiWhatsapp className="w-8 h-8 text-white" />
+        </div>
+        <h4 className="text-xl font-serif font-semibold">¡Gracias, {form.nombre.split(" ")[0]}!</h4>
+        <p className="text-white/70 text-sm max-w-xs">
+          Se abrió WhatsApp con tu consulta. Un asesor se comunicará con vos a la brevedad.
+        </p>
+        <button onClick={() => { setSent(false); setForm({ nombre: "", telefono: "", tipo: "", ubicacion: "", descripcion: "" }); }} className="text-white/50 hover:text-white text-xs underline transition-colors mt-2">
+          Enviar otra consulta
+        </button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <input required value={form.nombre} onChange={set("nombre")} type="text" placeholder="Nombre completo" className={inputCls} />
+        <input required value={form.telefono} onChange={set("telefono")} type="tel" placeholder="Teléfono" className={inputCls} />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <select required value={form.tipo} onChange={set("tipo")} className={`${inputCls} appearance-none`}>
+          <option value="" disabled className="text-gray-800">Tipo de propiedad</option>
+          {TIPOS.map((t) => <option key={t} value={t} className="text-gray-800">{t}</option>)}
+        </select>
+        <input required value={form.ubicacion} onChange={set("ubicacion")} type="text" placeholder="Barrio / Ciudad" className={inputCls} />
+      </div>
+      <textarea value={form.descripcion} onChange={set("descripcion")} placeholder="Descripción breve (opcional): ambientes, m², estado..." rows={3} className={`${inputCls} resize-none`} />
+      <button type="submit" className="w-full bg-white text-primary font-semibold px-4 py-3.5 rounded-xl hover:bg-gray-100 active:scale-95 transition-all flex items-center justify-center gap-2 mt-1">
+        <SiWhatsapp className="w-4 h-4" />
+        Enviar por WhatsApp
+      </button>
+    </form>
+  );
+};
+
 const SectionHeading = ({ title, subtitle }: { title: string, subtitle: string }) => (
   <div className="mb-12 text-center md:text-left">
     <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-4">{title}</h2>
@@ -531,14 +599,7 @@ const Home = () => {
                   Contactar Asesor
                 </a>
               </div>
-              <div className="space-y-4">
-                <input type="text" placeholder="Nombre completo" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white transition-colors" />
-                <input type="email" placeholder="Email" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white transition-colors" />
-                <input type="tel" placeholder="Teléfono" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder:text-white/50 focus:outline-none focus:border-white transition-colors" />
-                <button className="w-full bg-white text-primary font-medium px-4 py-3 rounded-xl hover:bg-gray-100 transition-colors mt-2">
-                  Enviar Consulta
-                </button>
-              </div>
+              <PublicarForm />
             </div>
           </div>
         </div>
