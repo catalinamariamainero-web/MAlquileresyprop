@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bed, Bath, Maximize, MapPin, Users, ChevronLeft, ChevronRight, Menu, X, CalendarDays } from "lucide-react";
 import { SiWhatsapp, SiInstagram } from "react-icons/si";
 import { temporalProps, anualProps, ventaProps, type Property } from "@/data/properties";
+import { useGetBookedDates } from "@workspace/api-client-react";
 
 const WPP_LINK = "https://wa.me/543525301409";
 const IG_LINK = "https://www.instagram.com/malquileresprop";
@@ -136,9 +137,10 @@ const Hero = () => {
 const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const DAYS_ES = ["Lu","Ma","Mi","Ju","Vi","Sa","Do"];
 
-const AvailabilityCalendar = ({ bookedDates }: { bookedDates: string[] }) => {
+const AvailabilityCalendar = ({ propertyId }: { propertyId: string }) => {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+  const { data, isLoading } = useGetBookedDates(propertyId);
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -150,7 +152,7 @@ const AvailabilityCalendar = ({ bookedDates }: { bookedDates: string[] }) => {
   const toKey = (y: number, m: number, d: number) =>
     `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-  const bookedSet = new Set(bookedDates);
+  const bookedSet = new Set(data?.dates ?? []);
 
   const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
   const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
@@ -176,28 +178,32 @@ const AvailabilityCalendar = ({ bookedDates }: { bookedDates: string[] }) => {
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-y-1">
-        {cells.map((day, i) => {
-          if (!day) return <div key={i} />;
-          const key = toKey(year, month, day);
-          const isBooked = bookedSet.has(key);
-          const isPast = new Date(year, month, day) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-          const isToday = toKey(today.getFullYear(), today.getMonth(), today.getDate()) === key;
-          return (
-            <div
-              key={key}
-              className={`text-center text-xs py-1 rounded-md mx-0.5 font-medium transition-colors
-                ${isPast ? "text-muted-foreground/40" : ""}
-                ${isBooked && !isPast ? "bg-red-100 text-red-500 line-through" : ""}
-                ${!isBooked && !isPast ? "text-primary hover:bg-secondary cursor-default" : ""}
-                ${isToday ? "ring-1 ring-primary font-bold" : ""}
-              `}
-            >
-              {day}
-            </div>
-          );
-        })}
-      </div>
+      {isLoading ? (
+        <div className="h-28 flex items-center justify-center text-muted-foreground text-xs">Cargando disponibilidad...</div>
+      ) : (
+        <div className="grid grid-cols-7 gap-y-1">
+          {cells.map((day, i) => {
+            if (!day) return <div key={i} />;
+            const key = toKey(year, month, day);
+            const isBooked = bookedSet.has(key);
+            const isPast = new Date(year, month, day) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const isToday = toKey(today.getFullYear(), today.getMonth(), today.getDate()) === key;
+            return (
+              <div
+                key={key}
+                className={`text-center text-xs py-1 rounded-md mx-0.5 font-medium transition-colors
+                  ${isPast ? "text-muted-foreground/40" : ""}
+                  ${isBooked && !isPast ? "bg-red-100 text-red-500 line-through" : ""}
+                  ${!isBooked && !isPast ? "text-primary hover:bg-secondary cursor-default" : ""}
+                  ${isToday ? "ring-1 ring-primary font-bold" : ""}
+                `}
+              >
+                {day}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="flex items-center gap-4 mt-3 pt-3 border-t border-border">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -211,7 +217,7 @@ const AvailabilityCalendar = ({ bookedDates }: { bookedDates: string[] }) => {
   );
 };
 
-const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceSuffix, guests, amenities, description, bookedDates }: Property) => {
+const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceSuffix, guests, amenities, description, propertyId }: Property) => {
   const [current, setCurrent] = useState(0);
   const [showCalendar, setShowCalendar] = useState(false);
   const total = images.length;
@@ -299,7 +305,7 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
           )}
         </div>
 
-        {bookedDates !== undefined && (
+        {propertyId && (
           <>
             <button
               data-testid={`button-disponibilidad-${name}`}
@@ -318,7 +324,7 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
                   transition={{ duration: 0.25 }}
                   className="overflow-hidden"
                 >
-                  <AvailabilityCalendar bookedDates={bookedDates} />
+                  <AvailabilityCalendar propertyId={propertyId} />
                 </motion.div>
               )}
             </AnimatePresence>
