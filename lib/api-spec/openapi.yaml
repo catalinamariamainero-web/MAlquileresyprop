@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: booked-dates
+    description: Property availability management
 paths:
   /healthz:
     get:
@@ -24,6 +26,57 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /booked-dates/{propertyId}:
+    get:
+      operationId: getBookedDates
+      tags: [booked-dates]
+      summary: Get booked dates for a property
+      parameters:
+        - name: propertyId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of booked date strings (YYYY-MM-DD)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookedDatesResponse"
+
+  /admin/booked-dates/{propertyId}/toggle:
+    post:
+      operationId: toggleBookedDate
+      tags: [booked-dates]
+      summary: Toggle a booked date on/off (admin only)
+      parameters:
+        - name: propertyId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ToggleDateRequest"
+      responses:
+        "200":
+          description: Updated list of booked dates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookedDatesResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +87,32 @@ components:
       required:
         - status
 
+    BookedDatesResponse:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+      required:
+        - dates
+
+    ToggleDateRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          description: Date string in YYYY-MM-DD format
+        password:
+          type: string
+      required:
+        - date
+        - password
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
