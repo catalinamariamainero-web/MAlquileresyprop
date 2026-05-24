@@ -1,5 +1,5 @@
 export interface Property {
-  image: string;
+  images: string[];
   name: string;
   location: string;
   price: string;
@@ -7,41 +7,36 @@ export interface Property {
   beds: number;
   baths: number;
   sqft?: number;
+  guests?: number;
+  amenities?: string[];
+  description?: string;
 }
 
 export const temporalProps: Property[] = [
   {
-    image: "/images/temporal-1.png",
-    name: "Departamento Moderno Soho",
-    location: "Palermo Soho, CABA",
-    price: "$85",
-    priceSuffix: "USD / noche",
-    beds: 1,
-    baths: 1,
-  },
-  {
-    image: "/images/temporal-2.png",
-    name: "Balcón con Vista Río",
-    location: "Puerto Madero, CABA",
-    price: "$120",
-    priceSuffix: "USD / noche",
+    images: [
+      "/images/centrico-living.jpg",
+      "/images/centrico-dormitorio.jpg",
+      "/images/centrico-cocina.jpg",
+      "/images/centrico-bano1.jpg",
+      "/images/centrico-cochera.jpg",
+      "/images/centrico-bano2.jpg",
+    ],
+    name: "Departamento Centrico",
+    location: "Jesus Maria, Cordoba, Argentina",
+    price: "$130.000",
+    priceSuffix: "ARS / noche",
     beds: 2,
-    baths: 2,
-  },
-  {
-    image: "/images/temporal-3.png",
-    name: "Estudio Minimalista",
-    location: "Recoleta, CABA",
-    price: "$65",
-    priceSuffix: "USD / noche",
-    beds: 1,
     baths: 1,
+    guests: 4,
+    amenities: ["Cochera", "Vista al rio", "Cocina completa", "Aire acondicionado"],
+    description: "A 3 cuadras del Anfiteatro Jose Hernandez",
   },
 ];
 
 export const anualProps: Property[] = [
   {
-    image: "/images/anual-1.png",
+    images: ["/images/anual-1.png"],
     name: "Casa Familiar Jardín",
     location: "San Isidro, GBA",
     price: "$1,200",
@@ -51,7 +46,7 @@ export const anualProps: Property[] = [
     sqft: 250,
   },
   {
-    image: "/images/anual-2.png",
+    images: ["/images/anual-2.png"],
     name: "Casa Moderna Barrio Cerrado",
     location: "Nordelta, GBA",
     price: "$2,500",
@@ -61,7 +56,7 @@ export const anualProps: Property[] = [
     sqft: 400,
   },
   {
-    image: "/images/anual-3.png",
+    images: ["/images/anual-3.png"],
     name: "Piso Exclusivo Recoleta",
     location: "Recoleta, CABA",
     price: "$1,800",
@@ -74,7 +69,7 @@ export const anualProps: Property[] = [
 
 export const ventaProps: Property[] = [
   {
-    image: "/images/venta-1.png",
+    images: ["/images/venta-1.png"],
     name: "Villa de Lujo con Piscina",
     location: "Pilar, GBA",
     price: "$450,000",
@@ -84,7 +79,7 @@ export const ventaProps: Property[] = [
     sqft: 350,
   },
   {
-    image: "/images/venta-2.png",
+    images: ["/images/venta-2.png"],
     name: "Penthouse Dúplex",
     location: "Belgrano R, CABA",
     price: "$850,000",
@@ -94,7 +89,7 @@ export const ventaProps: Property[] = [
     sqft: 280,
   },
   {
-    image: "/images/venta-3.png",
+    images: ["/images/venta-3.png"],
     name: "Casa Estilo Racionalista",
     location: "Vicente López, CABA",
     price: "$320,000",

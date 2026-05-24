@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bed, Bath, Maximize, MapPin, Phone, ArrowRight, Menu, X, Mail } from "lucide-react";
+import { Bed, Bath, Maximize, MapPin, Users, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { SiWhatsapp, SiInstagram } from "react-icons/si";
-import { temporalProps, anualProps, ventaProps } from "@/data/properties";
+import { temporalProps, anualProps, ventaProps, type Property } from "@/data/properties";
 
 const WPP_LINK = "https://wa.me/543525301409";
 const IG_LINK = "https://www.instagram.com/malquileresprop";
@@ -133,27 +133,70 @@ const Hero = () => {
   );
 };
 
-const PropertyCard = ({ 
-  image, name, location, price, beds, baths, sqft, priceSuffix 
-}: { 
-  image: string, name: string, location: string, price: string, beds: number, baths: number, sqft?: number, priceSuffix?: string 
-}) => {
+const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceSuffix, guests, amenities, description }: Property) => {
+  const [current, setCurrent] = useState(0);
+  const total = images.length;
+
+  const prev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setCurrent((c) => (c - 1 + total) % total);
+  };
+  const next = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setCurrent((c) => (c + 1) % total);
+  };
+
   return (
-    <motion.div 
-      whileHover={{ y: -8 }}
+    <motion.div
+      whileHover={{ y: -6 }}
       className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-border/50 group"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <img src={image} alt={name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+        <img
+          src={images[current]}
+          alt={`${name} — foto ${current + 1}`}
+          className="w-full h-full object-cover transition-all duration-500"
+        />
+        {total > 1 && (
+          <>
+            <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow transition-opacity opacity-0 group-hover:opacity-100">
+              <ChevronLeft className="w-4 h-4 text-primary" />
+            </button>
+            <button onClick={next} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center shadow transition-opacity opacity-0 group-hover:opacity-100">
+              <ChevronRight className="w-4 h-4 text-primary" />
+            </button>
+            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+              {images.map((_, i) => (
+                <button key={i} onClick={(e) => { e.stopPropagation(); setCurrent(i); }} className={`w-1.5 h-1.5 rounded-full transition-all ${i === current ? "bg-white w-3" : "bg-white/60"}`} />
+              ))}
+            </div>
+          </>
+        )}
       </div>
+
       <div className="p-6">
-        <div className="text-primary font-serif text-2xl font-semibold mb-2">{price}<span className="text-sm font-sans text-muted-foreground font-normal ml-1">{priceSuffix}</span></div>
+        <div className="text-primary font-serif text-2xl font-semibold mb-1">
+          {price}
+          <span className="text-sm font-sans text-muted-foreground font-normal ml-1">{priceSuffix}</span>
+        </div>
         <h3 className="font-semibold text-lg mb-1">{name}</h3>
-        <div className="flex items-center text-muted-foreground mb-6">
-          <MapPin className="w-4 h-4 mr-1.5" />
+        <div className="flex items-center text-muted-foreground mb-3">
+          <MapPin className="w-4 h-4 mr-1.5 shrink-0" />
           <span className="text-sm">{location}</span>
         </div>
-        
+
+        {description && (
+          <p className="text-sm text-muted-foreground italic mb-3">{description}</p>
+        )}
+
+        {amenities && amenities.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-4">
+            {amenities.map((a) => (
+              <span key={a} className="text-xs bg-secondary text-muted-foreground px-2.5 py-1 rounded-full">{a}</span>
+            ))}
+          </div>
+        )}
+
         <div className="flex items-center gap-4 text-sm font-medium pt-4 border-t border-border">
           <div className="flex items-center gap-1.5">
             <Bed className="w-4 h-4 text-muted-foreground" />
@@ -163,6 +206,12 @@ const PropertyCard = ({
             <Bath className="w-4 h-4 text-muted-foreground" />
             <span>{baths}</span>
           </div>
+          {guests && (
+            <div className="flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-muted-foreground" />
+              <span>{guests} personas</span>
+            </div>
+          )}
           {sqft && (
             <div className="flex items-center gap-1.5">
               <Maximize className="w-4 h-4 text-muted-foreground" />
