@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bed, Bath, Maximize, MapPin, Users, ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
+import { Bed, Bath, Maximize, MapPin, Users, ChevronLeft, ChevronRight, Menu, X, CalendarDays } from "lucide-react";
 import { SiWhatsapp, SiInstagram } from "react-icons/si";
 import { temporalProps, anualProps, ventaProps, type Property } from "@/data/properties";
 
@@ -133,8 +133,87 @@ const Hero = () => {
   );
 };
 
-const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceSuffix, guests, amenities, description }: Property) => {
+const MONTHS_ES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DAYS_ES = ["Lu","Ma","Mi","Ju","Vi","Sa","Do"];
+
+const AvailabilityCalendar = ({ bookedDates }: { bookedDates: string[] }) => {
+  const today = new Date();
+  const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const offset = firstDay === 0 ? 6 : firstDay - 1;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const toKey = (y: number, m: number, d: number) =>
+    `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+  const bookedSet = new Set(bookedDates);
+
+  const prevMonth = () => setViewDate(new Date(year, month - 1, 1));
+  const nextMonth = () => setViewDate(new Date(year, month + 1, 1));
+
+  const cells: (number | null)[] = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  return (
+    <div className="mt-4 border border-border rounded-xl p-4 bg-[#fafafa]">
+      <div className="flex items-center justify-between mb-3">
+        <button onClick={prevMonth} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-secondary transition-colors">
+          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+        </button>
+        <span className="text-sm font-semibold text-primary">{MONTHS_ES[month]} {year}</span>
+        <button onClick={nextMonth} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-secondary transition-colors">
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-7 mb-1">
+        {DAYS_ES.map((d) => (
+          <div key={d} className="text-center text-[10px] font-medium text-muted-foreground py-1">{d}</div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-y-1">
+        {cells.map((day, i) => {
+          if (!day) return <div key={i} />;
+          const key = toKey(year, month, day);
+          const isBooked = bookedSet.has(key);
+          const isPast = new Date(year, month, day) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          const isToday = toKey(today.getFullYear(), today.getMonth(), today.getDate()) === key;
+          return (
+            <div
+              key={key}
+              className={`text-center text-xs py-1 rounded-md mx-0.5 font-medium transition-colors
+                ${isPast ? "text-muted-foreground/40" : ""}
+                ${isBooked && !isPast ? "bg-red-100 text-red-500 line-through" : ""}
+                ${!isBooked && !isPast ? "text-primary hover:bg-secondary cursor-default" : ""}
+                ${isToday ? "ring-1 ring-primary font-bold" : ""}
+              `}
+            >
+              {day}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-4 mt-3 pt-3 border-t border-border">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="w-3 h-3 rounded-sm bg-red-100 border border-red-200 inline-block" /> Reservado
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="w-3 h-3 rounded-sm bg-white border border-border inline-block" /> Disponible
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceSuffix, guests, amenities, description, bookedDates }: Property) => {
   const [current, setCurrent] = useState(0);
+  const [showCalendar, setShowCalendar] = useState(false);
   const total = images.length;
 
   const prev = (e: React.MouseEvent) => {
@@ -220,12 +299,38 @@ const PropertyCard = ({ images, name, location, price, beds, baths, sqft, priceS
           )}
         </div>
 
+        {bookedDates !== undefined && (
+          <>
+            <button
+              data-testid={`button-disponibilidad-${name}`}
+              onClick={() => setShowCalendar((v) => !v)}
+              className="mt-4 w-full flex items-center justify-center gap-2 border border-border text-primary text-sm font-medium py-3 rounded-xl hover:bg-secondary transition-colors"
+            >
+              <CalendarDays className="w-4 h-4" />
+              {showCalendar ? "Ocultar disponibilidad" : "Ver disponibilidad"}
+            </button>
+            <AnimatePresence>
+              {showCalendar && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="overflow-hidden"
+                >
+                  <AvailabilityCalendar bookedDates={bookedDates} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </>
+        )}
+
         <a
           href={`https://wa.me/543525301409?text=${encodeURIComponent(`Hola! Me interesa la propiedad "${name}" en ${location}. Quisiera recibir más información.`)}`}
           target="_blank"
           rel="noopener noreferrer"
           data-testid={`button-consultar-${name}`}
-          className="mt-5 w-full flex items-center justify-center gap-2 bg-primary text-white text-sm font-medium py-3 rounded-xl hover:bg-primary/90 transition-colors"
+          className="mt-4 w-full flex items-center justify-center gap-2 bg-primary text-white text-sm font-medium py-3 rounded-xl hover:bg-primary/90 transition-colors"
         >
           <SiWhatsapp className="w-4 h-4" />
           Consultar por esta propiedad

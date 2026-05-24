@@ -10,6 +10,7 @@ export interface Property {
   guests?: number;
   amenities?: string[];
   description?: string;
+  bookedDates?: string[];
 }
 
 export const temporalProps: Property[] = [
@@ -31,6 +32,7 @@ export const temporalProps: Property[] = [
     guests: 4,
     amenities: ["Cochera", "Vista al rio", "Cocina completa", "Aire acondicionado"],
     description: "A 3 cuadras del Anfiteatro Jose Hernandez",
+    bookedDates: [],
   },
 ];
 
